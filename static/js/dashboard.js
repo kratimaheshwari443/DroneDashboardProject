@@ -447,20 +447,19 @@ el("open-video").onclick = function() {
 
 function clearVideo() {
 
-    if (hls) {
+    stopVideoRecording();
 
+    if (hls) {
         hls.destroy();
         hls = null;
     }
 
     video.pause();
-
     video.removeAttribute("src");
     video.load();
 
     image.removeAttribute("src");
     image.hidden = true;
-
     video.hidden = false;
 }
 
@@ -604,3 +603,100 @@ image.addEventListener(
             "Camera stream unavailable";
     }
 );
+
+let videoRecorder = null;
+let recordingChunks = [];
+let recordingStream = null;
+
+function startVideoRecording() {
+
+    if (videoRecorder && videoRecorder.state !== "inactive") {
+        return;
+    }
+
+    const status = document.getElementById("recording-status");
+
+    if (!video.captureStream || !window.MediaRecorder) {
+        status.textContent = "Recording unsupported in this browser.";
+        return;
+    }
+
+    try {
+
+        recordingStream = video.captureStream();
+
+        if (!recordingStream.getVideoTracks().length) {
+            status.textContent = "Video track unavailable.";
+            return;
+        }
+
+        recordingChunks = [];
+
+        videoRecorder = new MediaRecorder(recordingStream);
+
+        videoRecorder.ondataavailable = function(event) {
+            if (event.data.size > 0) {
+                recordingChunks.push(event.data);
+            }
+        };
+
+        videoRecorder.onstop = function() {
+
+            const mime = videoRecorder.mimeType || "video/webm";
+
+            const blob = new Blob(recordingChunks, {
+                type: mime
+            });
+
+            if (blob.size > 0) {
+
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+
+                const extension = mime.includes("mp4")
+                    ? "mp4" : "webm";
+
+                const timestamp = new Date()
+                    .toISOString()
+                    .replace(/[:.]/g, "-");
+
+                link.href = url;
+                link.download = `drone_${timestamp}.${extension}`;
+                link.textContent = "Download recording";
+                link.style.color = "#35d6b5";
+
+                document.getElementById("recording-status")
+                    .replaceChildren(link);
+
+                link.click();
+            }
+
+            recordingStream.getTracks().forEach(track => track.stop());
+            videoRecorder = null;
+        };
+
+        videoRecorder.start(1000);
+
+        status.textContent = "🔴 Recording automatically";
+
+    } catch (error) {
+        status.textContent = "Could not record this stream.";
+    }
+}
+
+
+function stopVideoRecording() {
+
+    if (videoRecorder && videoRecorder.state === "recording") {
+        videoRecorder.stop();
+    }
+}
+
+
+// Automatically start when video plays
+video.addEventListener("playing", startVideoRecording);
+
+
+// Manual save button
+document.getElementById("save-recording")
+    .addEventListener("click", stopVideoRecording);
