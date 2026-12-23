@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Drone GPS Dashboard</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<header>
+
+    <div>
+        <h1>Drone Dashboard</h1>
+        <p>GPS monitoring and camera viewer</p>
+    </div>
+
+    <span id="gps-status" class="status">
+        GPS Disconnected
+    </span>
+
+</header>
+
+<main class="dashboard">
+
+    <section class="panel map-panel">
+
+        <h2>Flight Map</h2>
+
+        <div id="map"></div>
+
+        <p class="legend">
+            🔴 Start / End
+            &nbsp; 🔵 Recorded path
+            &nbsp; 🟣 Selected location
+        </p>
+
+        <p id="map-message">
+            Click the map to select a location.
+        </p>
+
+    </section>
+
+    <aside class="sidebar">
+
+        <section class="panel">
+
+            <h2>Location Input</h2>
+
+            <form id="search-form">
+
+                <label for="place-name">
+                    Location name
+                </label>
+
+                <input id="place-name"
+                       type="text"
+                       placeholder="Example: Bengaluru"
+                       required>
+
+                <button type="submit">
+                    Search Location
+                </button>
+
+            </form>
+
+            <div id="search-results"></div>
+
+            <hr>
+
+            <form id="coordinate-form">
+
+                <label for="latitude">
+                    Latitude
+                </label>
+
+                <input id="latitude"
+                       type="number"
+                       step="any"
+                       min="-90"
+                       max="90"
+                       placeholder="12.9716"
+                       required>
+
+                <label for="longitude">
+                    Longitude
+                </label>
+
+                <input id="longitude"
+                       type="number"
+                       step="any"
+                       min="-180"
+                       max="180"
+                       placeholder="77.5946"
+                       required>
+
+                <button type="submit">
+                    Show on Map
+                </button>
+
+            </form>
+
+            <p id="location-message">
+                No location selected.
+            </p>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>GPS Telemetry</h2>
+
+            <p id="gps-message">
+                Waiting for GPS
+            </p>
+
+            <div class="reading">
+                <span>Latitude</span>
+                <strong id="live-lat">—</strong>
+            </div>
+
+            <div class="reading">
+                <span>Longitude</span>
+                <strong id="live-lon">—</strong>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Flight Recording</h2>
+
+            <p id="start-location">
+                Start: —
+            </p>
+
+            <p id="end-location">
+                End: —
+            </p>
+
+            <button id="finish-track">
+                Finish Tracking
+            </button>
+
+            <button id="reset-track"
+                    class="secondary">
+                New Session
+            </button>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Camera</h2>
+
+            <button id="open-video">
+                Open Live Video
+            </button>
+
+        </section>
+
+    </aside>
+
+</main>
+
+<dialog id="video-dialog">
+
+    <h2>Live Camera</h2>
+
+    <form id="video-form">
+
+        <label for="video-url">
+            Stream URL
+        </label>
+
+        <input id="video-url"
+               type="url"
+               placeholder="https://example.com/live.m3u8"
+               required>
+
+        <label for="video-type">
+            Stream format
+        </label>
+
+        <select id="video-type">
+
+            <option value="video">
+                HLS / Video
+            </option>
+
+            <option value="mjpeg">
+                MJPEG
+            </option>
+
+        </select>
+
+        <button type="submit">
+            Connect Camera
+        </button>
+
+    </form>
+
+    <video id="camera-video"
+           controls
+           playsinline>
+    </video>
+
+    <img id="camera-image"
+         alt="Camera stream"
+         hidden>
+
+    <p id="video-message"></p>
+
+    <button id="close-video"
+            class="secondary">
+        Close
+    </button>
+
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js">
+</script>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}">
+</script>
+
+</body>
+</html>

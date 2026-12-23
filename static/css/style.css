@@ -1,0 +1,173 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0b1220;
+    color: #e8eef7;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 22px 5%;
+    background: #142033;
+}
+
+h1, h2 {
+    margin: 0 0 12px;
+}
+
+p {
+    color: #b6c6d9;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    background: #45262d;
+    color: #ffb4b4;
+    border-radius: 25px;
+    padding: 10px 15px;
+}
+
+.status.connected {
+    background: #123b32;
+    color: #63e6be;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 20px;
+    padding: 24px 5%;
+    max-width: 1600px;
+    margin: auto;
+    align-items: start;
+}
+
+.panel {
+    background: #142033;
+    border: 1px solid #293b52;
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.map-panel {
+    position: sticky;
+    top: 16px;
+}
+
+#map {
+    width: 100%;
+    height: 560px;
+    border-radius: 12px;
+    background: #26374d;
+    z-index: 1;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+label {
+    display: block;
+    margin: 12px 0 6px;
+    color: #b6c6d9;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #344860;
+    border-radius: 9px;
+    background: #0d1727;
+    color: white;
+    font-size: 15px;
+}
+
+button {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    background: #35d6b5;
+    color: #062c23;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.secondary {
+    background: #23354c;
+    color: white;
+}
+
+.reading {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #293b52;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid #344860;
+    margin: 20px 0;
+}
+
+dialog {
+    width: min(650px, 94vw);
+    background: #142033;
+    color: white;
+    border: 1px solid #344860;
+    border-radius: 16px;
+    padding: 22px;
+}
+
+dialog::backdrop {
+    background: #000a;
+}
+
+video, #camera-image:not([hidden]) {
+    display: block;
+    width: 100%;
+    margin-top: 15px;
+    border-radius: 10px;
+    background: #080f1c;
+}
+
+video[hidden] {
+    display: none;
+}
+
+@media (max-width: 850px) {
+
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .map-panel {
+        position: static;
+    }
+
+    #map {
+        height: 380px;
+    }
+
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
